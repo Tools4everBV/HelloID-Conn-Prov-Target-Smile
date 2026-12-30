@@ -209,7 +209,7 @@ If something fails, you only receive a generic HTTP error code. A success in Hel
 
 ### Create behavior
 
-Create sends all fields mapped for Create. Smile creates the account, or updates it when the EmployeeNumber already exists. `Active` is sent as `false` for Create, so the account becomes active through the Enable action. The AccountReference is the EmployeeNumber, see [Account Reference](#account-reference).
+Create sends all fields mapped for Create. Smile creates the account, or updates it when the EmployeeNumber already exists. `Active` is sent as `false` for Create, so the account becomes active through the Enable action. The AccountReference is the EmployeeNumber, see [Account Reference](#account-reference). When the EmployeeNumber is empty, the action fails and nothing is sent.
 
 > [!WARNING]
 > **First go-live with existing Smile accounts:** Create also overwrites accounts that already exist in Smile. An existing active account is therefore set to inactive until the Enable action runs, and stays inactive when the person is not entitled to an enabled account. Check before go-live that the business rules enable everyone who must keep access. To leave the active state of existing accounts unchanged, remove `Create` from the `Active` field mapping; verify in the acceptance environment which state Smile then gives new accounts.
@@ -224,7 +224,7 @@ Enable and disable only send `Active` (`true` or `false`) plus the EmployeeNumbe
 
 ### Departments and titles are not checked or maintained
 
-Departments and titles are sent as plain codes; the connector does not check if they exist or are active in Smile. Resource creation sends all unique codes and names from the HelloID contracts on every run; Smile creates the department or title, or updates it when the code already exists. The connector does not deactivate or clean them up. Expired departments and titles must be maintained in Smile. When Smile maintains them itself, resource creation is not needed.
+Departments and titles are sent as plain codes; the connector does not check if they exist or are active in Smile. Resource creation sends all unique codes and names from the HelloID contracts on every run; Smile creates the department or title, or updates it when the code already exists. A department or title without a code is skipped with a warning. The connector does not deactivate or clean them up. Expired departments and titles must be maintained in Smile. When Smile maintains them itself, resource creation is not needed.
 
 ### EmployeeNumber handling
 

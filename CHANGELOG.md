@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com), and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [2.0.0] - 2026-11-18
+## [2.0.0] - 2026-12-30
 
 ### Added
 
@@ -13,7 +13,8 @@ All notable changes to this project will be documented in this file. The format 
 - Added GitHub workflow for changelog verification (.github/workflows/verifyChangelog.yaml)
 - Added resource creation with its own optional webhook key per resource type (DepartmentWebhookGUID and TitleWebhookGUID); enter the WebhookGUID value when one webhook is used
 - Added the database ID that Smile returns to the audit logs of all actions (information only, not stored and not used as AccountReference)
-- Added standard field mapping file (fieldMapping.json) with commonly used fields
+- Added the function Resolve-SmileError, which returns the raw error because the webhook returns no error details
+- Added a check to create that stops with an error when the EmployeeNumber is empty, because it becomes the AccountReference
 - Added comprehensive setup documentation in README including Smile configuration steps
 - Added development resources section with API endpoint documentation
 - Added detailed remarks about EmployeeNumber handling, delete action behavior, and testing procedures
@@ -28,17 +29,12 @@ All notable changes to this project will be documented in this file. The format 
   - `Team` is now `Department`
 - **Breaking:** the field mapping changed, so re-import `fieldMapping.json` and review it per implementation: `Title` is added (Title.ExternalId, the job title code), `EmployeeNumber` is mapped for Create only, and `Email` and `Username` use the placeholder Person.Accounts.MicrosoftActiveDirectory (adjust to the customer's Active Directory target system)
 - **Breaking:** create now sends `Active` as `false`, so an existing active account in Smile becomes inactive until the enable action runs (see Create behavior in the README)
-- Changed disable and enable actions to only set Active (false/true), in line with the updated Smile webhook JSON
 - Changed delete to also set Active to false (in case the account was still active), in addition to emptying Email and Username
 - TenantGUID is now optional; the tenant part is left out of the webhook URL when it is empty
-- Changed update, enable, disable and delete to add the EmployeeNumber to the request body only instead of to `Data`, so HelloID no longer filters values that are not in the field mapping
-- Changed update to leave `PreviousData` empty, so HelloID no longer reports "no changes" while the update was executed (the current data cannot be retrieved)
-- Simplified Resolve-SmileError, because the webhook returns no error details
+- Changed update, enable, disable and delete to add the EmployeeNumber from the AccountReference to the request body, instead of reading it from the field mapping. This prevents duplicate accounts in Smile when the EmployeeNumber changes in the source system
+- Update explicitly leaves `PreviousData` empty, so HelloID shows the actual audit log instead of the standard "no changes" message (the current data cannot be retrieved)
 - Restructured the README to the current Tools4ever connector layout (warning block, feature legend, remarks per webhook limitation and action, script conventions) and clarified the connection settings in README.md and configuration.json
-- Shortened the script header notes and moved the Smile webhook explanation to the README
 - Refactored all lifecycle scripts (create.ps1, update.ps1, enable.ps1, disable.ps1, delete.ps1) with improved error handling and logging
-- Enhanced update.ps1 to automatically add EmployeeNumber from AccountReference to prevent duplicates when source EmployeeNumber changes
-- Updated fieldMapping.json to include new fields and ensure proper mapping for account attributes
 - Enhanced LastName field mapping to use complex JavaScript logic supporting multiple naming conventions (B, BP, P, PB) with partner name combinations
 - Completely rewrote README.md with extensive documentation including:
   - Supported features overview with detailed feature matrix
@@ -56,7 +52,6 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Fixed
 
-- Fixed EmployeeNumber handling in update script to prevent duplicate account creation when EmployeeNumber changes in source system
 - Improved logging consistency across all lifecycle actions
 
 ## [1.0.0] - 2024-04-03
