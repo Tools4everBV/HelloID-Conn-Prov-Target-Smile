@@ -106,7 +106,7 @@ https://raw.githubusercontent.com/Tools4everBV/HelloID-Conn-Prov-Target-Smile/re
 > The import templates and webhook configuration must be set up in Smile before the connector can function. Depending on your organization's Smile knowledge and permissions, this can be done by:
 > - Your internal Smile administrator (if they have the required access and expertise)
 > - Smile support (by submitting a configuration request)
-> 
+>
 > Coordinate with your Smile contact to determine the best approach for your implementation.
 
 ### Setup in Smile
@@ -224,7 +224,7 @@ Enable and disable only send `Active` (`true` or `false`) plus the EmployeeNumbe
 
 ### Departments and titles are not checked or maintained
 
-Departments and titles are sent as plain codes; the connector does not check if they exist or are active in Smile. Resource creation sends all unique codes and names from the HelloID contracts on every run; Smile creates the department or title, or updates it when the code already exists. A department or title without a code is skipped with a warning. The connector does not deactivate or clean them up. Expired departments and titles must be maintained in Smile. When Smile maintains them itself, resource creation is not needed.
+Departments and titles are sent as plain codes; the connector does not check if they exist or are active in Smile. Resource creation sends all unique codes and names from the HelloID contracts on every run; Smile creates the department or title, or updates it when the code already exists. A department or title without a code is skipped with a warning. When the source contains several names for the same code, each combination is sent, so make sure every code has one name. The connector does not deactivate or clean them up. Expired departments and titles must be maintained in Smile. When Smile maintains them itself, resource creation is not needed.
 
 ### EmployeeNumber handling
 
@@ -296,4 +296,3 @@ The Smile API documentation is not publicly available. Please contact Smile supp
 ## HelloID docs
 
 The official HelloID documentation can be found at: https://docs.helloid.com/
-
