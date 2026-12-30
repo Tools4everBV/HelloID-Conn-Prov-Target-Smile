@@ -49,6 +49,11 @@ try {
     # Process
     $actionMessage = "creating account with EmployeeNumber [$($actionContext.Data.EmployeeNumber)] and Username [$($actionContext.Data.Username)]"
 
+    # EmployeeNumber becomes the AccountReference; without it the account cannot be identified in the other actions
+    if ([string]::IsNullOrEmpty($actionContext.Data.EmployeeNumber)) {
+        throw 'EmployeeNumber is empty'
+    }
+
     $createAccountBody = $actionContext.Data
 
     $tenantPath = if ([string]::IsNullOrEmpty($actionContext.configuration.TenantGUID)) { '' } else { "/$($actionContext.configuration.TenantGUID)" } # TenantGUID is optional
