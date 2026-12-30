@@ -2,14 +2,65 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com), and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [1.0.0] - 03-04-2024
+## [2.0.0] - 2026-12-30
+
+### Added
+
+- Added resource creation functionality for departments (resources/departments/resources.ps1)
+- Added resource creation functionality for titles (resources/titles/resources.ps1)
+- Added JSON body examples for account, department, and title resources (assets/)
+- Added GitHub workflow for automated release creation (.github/workflows/createRelease.yaml)
+- Added GitHub workflow for changelog verification (.github/workflows/verifyChangelog.yaml)
+- Added resource creation with its own optional webhook key per resource type (DepartmentWebhookGUID and TitleWebhookGUID); enter the WebhookGUID value when one webhook is used
+- Added the database ID that Smile returns to the audit logs of all actions (information only, not stored and not used as AccountReference)
+- Added the function Resolve-SmileError, which returns the raw error because the webhook returns no error details
+- Added a check to create that stops with an error when the EmployeeNumber is empty, because it becomes the AccountReference
+- Added comprehensive setup documentation in README including Smile configuration steps
+- Added development resources section with API endpoint documentation
+- Added detailed remarks about EmployeeNumber handling, delete action behavior, and testing procedures
+
+### Changed
+
+- **Breaking:** the JSON fields sent to Smile are renamed from Dutch to English. Existing implementations must update the import template in Smile together with the connector (see `assets/accountJsonBodyExample.json`), not only re-import `fieldMapping.json`:
+  - `Nummer` is now `EmployeeNumber`
+  - `Voornaam` is now `FirstName`
+  - `Achternaam` is now `LastName`
+  - `Tussenvoegsel` is no longer sent separately; the prefix is part of `LastName`
+  - `Team` is now `Department`
+- **Breaking:** the field mapping changed, so re-import `fieldMapping.json` and review it per implementation: `Title` is added (Title.ExternalId, the job title code), `EmployeeNumber` is mapped for Create only, and `Email` and `Username` use the placeholder Person.Accounts.MicrosoftActiveDirectory (adjust to the customer's Active Directory target system)
+- **Breaking:** create now sends `Active` as `false`, so an existing active account in Smile becomes inactive until the enable action runs (see Create behavior in the README)
+- Changed delete to also set Active to false (in case the account was still active), in addition to emptying Email and Username
+- TenantGUID is now optional; the tenant part is left out of the webhook URL when it is empty
+- Changed update, enable, disable and delete to add the EmployeeNumber from the AccountReference to the request body, instead of reading it from the field mapping. This prevents duplicate accounts in Smile when the EmployeeNumber changes in the source system
+- Update explicitly leaves `PreviousData` empty, so HelloID shows the actual audit log instead of the standard "no changes" message (the current data cannot be retrieved)
+- Restructured the README to the current Tools4ever connector layout (warning block, feature legend, remarks per webhook limitation and action, script conventions) and clarified the connection settings in README.md and configuration.json
+- Refactored all lifecycle scripts (create.ps1, update.ps1, enable.ps1, disable.ps1, delete.ps1) with improved error handling and logging
+- Enhanced LastName field mapping to use complex JavaScript logic supporting multiple naming conventions (B, BP, P, PB) with partner name combinations
+- Completely rewrote README.md with extensive documentation including:
+  - Supported features overview with detailed feature matrix
+  - Step-by-step setup guide for Smile configuration
+  - Expanded connection settings documentation
+  - Detailed correlation configuration explanation
+  - Field mapping guidance with fixed value field examples
+  - Enhanced remarks section with comprehensive explanations
+- Improved error handling across all scripts for better troubleshooting
+- Updated logo reference to use GitHub raw URL
+
+### Removed
+
+- **Breaking:** removed the `Telefoonnummer` field from the field mapping, as Smile no longer uses it
+
+### Fixed
+
+- Improved logging consistency across all lifecycle actions
+
+## [1.0.0] - 2024-04-03
 
 This is the first official release of _HelloID-Conn-Prov-Target-Smile_. This release is based on template version _1.0.1_.
 
 ### Added
 
-### Changed
-
-### Deprecated
-
-### Removed
+- Initial release with basic lifecycle actions (create, update, enable, disable, delete)
+- Basic field mapping configuration
+- Connection settings for Smile webhook API
+- Basic README documentation
