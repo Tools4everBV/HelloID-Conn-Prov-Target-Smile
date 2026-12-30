@@ -57,6 +57,11 @@ try {
     $outputContext.Success = $true
 
     foreach ($resource in $resourceData) {
+        if ([string]::IsNullOrEmpty($resource.ExternalId)) {
+            Write-Warning "Skipped title resource with name [$($resource.Name)], because the code (ExternalId) is empty"
+            continue
+        }
+
         try {
             $actionMessage = "creating title resource with code [$($resource.ExternalId)] and name [$($resource.Name)]"
             

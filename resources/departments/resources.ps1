@@ -57,6 +57,11 @@ try {
     $outputContext.Success = $true
 
     foreach ($resource in $resourceData) {
+        if ([string]::IsNullOrEmpty($resource.ExternalId)) {
+            Write-Warning "Skipped department resource with name [$($resource.DisplayName)], because the code (ExternalId) is empty"
+            continue
+        }
+
         try {
             $actionMessage = "creating department resource with code [$($resource.ExternalId)] and name [$($resource.DisplayName)]"
             
