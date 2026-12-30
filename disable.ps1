@@ -46,6 +46,11 @@ try {
     # Process
     $actionMessage = "disabling account with AccountReference [$($actionContext.References.Account)]"
 
+    # Verify if [aRef] has a value
+    if ([string]::IsNullOrEmpty($($actionContext.References.Account))) {
+        throw 'The account reference could not be found'
+    }
+
     # EmployeeNumber is not mapped for Disable (prevents duplicates when the source value changes); add it from the AccountReference to a copy of Data (the request body only), so Smile can identify the account
     $disableAccountBody = $actionContext.Data | ConvertTo-Json -Depth 10 | ConvertFrom-Json
     $disableAccountBody | Add-Member -MemberType NoteProperty -Name 'EmployeeNumber' -Value $actionContext.References.Account -Force
