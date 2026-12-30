@@ -79,7 +79,7 @@ try {
             })
     }
     else {
-        Write-Information "[DryRun] Would create account with with EmployeeNumber [$($actionContext.Data.EmployeeNumber)] and Username [$($actionContext.Data.Username)]"
+        Write-Information "[DryRun] Would create account with EmployeeNumber [$($actionContext.Data.EmployeeNumber)] and Username [$($actionContext.Data.Username)]"
     }
 
     $outputContext.Success = $true
