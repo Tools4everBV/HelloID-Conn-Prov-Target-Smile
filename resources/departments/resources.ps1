@@ -64,7 +64,7 @@ try {
 
         try {
             $actionMessage = "creating department resource with code [$($resource.ExternalId)] and name [$($resource.DisplayName)]"
-            
+
             # Create department body
             $departmentBody = @{
                 DepartmentCode = $resource.ExternalId

@@ -64,7 +64,7 @@ try {
 
         try {
             $actionMessage = "creating title resource with code [$($resource.ExternalId)] and name [$($resource.Name)]"
-            
+
             # Create title body
             $titleBody = @{
                 TitleCode = $resource.ExternalId
@@ -88,7 +88,7 @@ try {
                 Write-Information "Creating title resource: $($titleBody | ConvertTo-Json)"
                 $createTitleResponse = Invoke-RestMethod @createTitleSplatParams
                 # The response is the Smile database ID; it is only logged, not stored or used
-           
+
                 $outputContext.AuditLogs.Add([PSCustomObject]@{
                         Action  = 'CreateResource'
                         Message = "Created title resource with code [$($resource.ExternalId)] and name [$($resource.Name)]. Smile ID: [$createTitleResponse]"
