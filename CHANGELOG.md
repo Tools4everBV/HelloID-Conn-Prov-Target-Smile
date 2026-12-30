@@ -20,7 +20,14 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Changed
 
-- **Breaking:** the field mapping changed, so re-import `fieldMapping.json` and review it per implementation: Archived and PhoneNumber removed, Title now uses Title.ExternalId (job title code), EmployeeNumber is mapped for Create only, and Email and Username use the placeholder Person.Accounts.MicrosoftActiveDirectory (adjust to the customer's Active Directory target system)
+- **Breaking:** the JSON fields sent to Smile are renamed from Dutch to English. Existing implementations must update the import template in Smile together with the connector (see `assets/accountJsonBodyExample.json`), not only re-import `fieldMapping.json`:
+  - `Nummer` is now `EmployeeNumber`
+  - `Voornaam` is now `FirstName`
+  - `Achternaam` is now `LastName`
+  - `Tussenvoegsel` is no longer sent separately; the prefix is part of `LastName`
+  - `Team` is now `Department`
+- **Breaking:** the field mapping changed, so re-import `fieldMapping.json` and review it per implementation: `Title` is added (Title.ExternalId, the job title code), `EmployeeNumber` is mapped for Create only, and `Email` and `Username` use the placeholder Person.Accounts.MicrosoftActiveDirectory (adjust to the customer's Active Directory target system)
+- **Breaking:** create now sends `Active` as `false`, so an existing active account in Smile becomes inactive until the enable action runs (see Create behavior in the README)
 - Changed disable and enable actions to only set Active (false/true), in line with the updated Smile webhook JSON
 - Changed delete to also set Active to false (in case the account was still active), in addition to emptying Email and Username
 - TenantGUID is now optional; the tenant part is left out of the webhook URL when it is empty
@@ -45,11 +52,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ### Removed
 
-- Removed the Archived and PhoneNumber fields from the field mapping and the account JSON example, as Smile no longer uses them
+- **Breaking:** removed the `Telefoonnummer` field from the field mapping, as Smile no longer uses it
 
 ### Fixed
 
-- Fixed resource creation to process the deduplicated resource data instead of the raw source data
 - Fixed EmployeeNumber handling in update script to prevent duplicate account creation when EmployeeNumber changes in source system
 - Improved logging consistency across all lifecycle actions
 
