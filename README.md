@@ -65,7 +65,7 @@ The following features are available:
 | Account Lifecycle              | ✅⚠️       | Create, Update, Enable, Disable, Delete    | No delete endpoint, see [Account Lifecycle Actions](#account-lifecycle-actions) |
 | Correlation                    | ❌         | N/A                                        | Not possible (see [Remarks](#remarks))     |
 | Permissions                    | ❌         | N/A                                        | Not available: the webhook only processes employees, departments and titles |
-| Resources                      | ✅⚠️       | Create/Update                              | Departments, Titles. Only created, not maintained, see [Remarks](#departments-and-titles-are-not-checked-or-maintained) |
+| Resources                      | ✅⚠️       | Create/Update                              | Departments, Titles. Created or updated by code, not deactivated or cleaned up, see [Remarks](#departments-and-titles-are-not-checked-or-maintained) |
 | Entitlement Import: Accounts   | ❌         | N/A                                        | Not available (no GET endpoint)            |
 | Entitlement Import: Permissions| ❌         | N/A                                        | Not available (no GET endpoint)            |
 | Governance Reconciliation Resolutions | ❌  | N/A                                        | Not available (no GET endpoint, so no account import to reconcile) |
@@ -76,7 +76,7 @@ The following lifecycle actions are available:
 
 | Action     | Description                                                           |
 | ---------- | --------------------------------------------------------------------- |
-| create.ps1 | Creates or correlates an account (webhook determines action automatically) |
+| create.ps1 | Creates an account, or overwrites the existing one with the same EmployeeNumber |
 | update.ps1 | Updates an existing account                                           |
 | enable.ps1 | Enables an account (sets Active=true)                                |
 | disable.ps1| Disables an account (sets Active=false)                              |
@@ -211,6 +211,9 @@ If something fails, you only receive a generic HTTP error code. A success in Hel
 
 Create sends all fields mapped for Create. Smile creates the account, or updates it when the EmployeeNumber already exists. `Active` is sent as `false` for Create, so the account becomes active through the Enable action. The AccountReference is the EmployeeNumber, see [Account Reference](#account-reference).
 
+> [!WARNING]
+> **First go-live with existing Smile accounts:** Create also overwrites accounts that already exist in Smile. An existing active account is therefore set to inactive until the Enable action runs, and stays inactive when the person is not entitled to an enabled account. Check before go-live that the business rules enable everyone who must keep access. To leave the active state of existing accounts unchanged, remove `Create` from the `Active` field mapping; verify in the acceptance environment which state Smile then gives new accounts.
+
 ### Update behavior
 
 Update sends the fields mapped for Update, plus the EmployeeNumber from the AccountReference. `Active` is not sent, so Update is not expected to change the active state; verify this during testing. Because the current data cannot be retrieved, it is unknown what changed: `PreviousData` is left empty, so HelloID shows that the update was executed instead of "no changes".
@@ -221,7 +224,7 @@ Enable and disable only send `Active` (`true` or `false`) plus the EmployeeNumbe
 
 ### Departments and titles are not checked or maintained
 
-Departments and titles are sent as plain codes; the connector does not check if they exist or are active in Smile. Resource creation can create them, but does not update, deactivate or clean them up. Expired departments and titles must be maintained in Smile. When Smile maintains them itself, resource creation is not needed.
+Departments and titles are sent as plain codes; the connector does not check if they exist or are active in Smile. Resource creation sends all unique codes and names from the HelloID contracts on every run; Smile creates the department or title, or updates it when the code already exists. The connector does not deactivate or clean them up. Expired departments and titles must be maintained in Smile. When Smile maintains them itself, resource creation is not needed.
 
 ### EmployeeNumber handling
 
