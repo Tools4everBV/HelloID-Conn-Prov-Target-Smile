@@ -216,7 +216,7 @@ Create sends all fields mapped for Create. Smile creates the account, or updates
 
 ### Update behavior
 
-Update sends the fields mapped for Update, plus the EmployeeNumber from the AccountReference. `Active` is not sent, so Update is not expected to change the active state; verify this during testing. Because the current data cannot be retrieved, it is unknown what changed: `PreviousData` is left empty, so HelloID shows that the update was executed instead of "no changes".
+Update sends the fields mapped for Update, plus the EmployeeNumber from the AccountReference. `Active` is not sent, so Update is not expected to change the active state; verify this during testing. Because the current data cannot be retrieved, it is unknown what changed, so `PreviousData` is left empty. HelloID only replaces the audit log of the script with a standard "no changes" message when `PreviousData` and `Data` are equal; with an empty `PreviousData` the actual audit log of the update is shown.
 
 ### Enable and disable behavior
 
