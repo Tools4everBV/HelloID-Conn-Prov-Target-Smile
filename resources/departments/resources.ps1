@@ -53,6 +53,9 @@ try {
         throw 'DepartmentWebhookGUID is not configured'
     }
 
+    # Set before the loop, so a failed resource can set it to false
+    $outputContext.Success = $true
+
     foreach ($resource in $resourceData) {
         try {
             $actionMessage = "creating department resource with code [$($resource.ExternalId)] and name [$($resource.DisplayName)]"
@@ -112,8 +115,6 @@ try {
                 })
         }
     }
-
-    $outputContext.Success = $true
 }
 catch {
     $outputContext.Success = $false
